@@ -1,0 +1,49 @@
+name: Construire l'APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installer Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Créer le projet Android
+        run: npx cap add android
+
+      - name: Mettre les icônes de l'application
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp icons-android/$d.png android/app/src/main/res/mipmap-$d/ic_launcher.png
+            cp icons-android/$d.png android/app/src/main/res/mipmap-$d/ic_launcher_round.png
+          done
+
+      - name: Copier l'application web
+        run: npx cap sync android
+
+      - name: Compiler l'APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Simulateur-GBF-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+{
+  "appId": "cm.simulateur.gbf",
+  "appName": "Simulateur GBF",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0d1210"
+  }
+}
